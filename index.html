@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김혜진 | AI를 활용하는 디렉터</title>
+  <style>
+    :root {
+      --text-primary: #1f2232;
+      --text-secondary: #4e546d;
+      --text-muted: #767d96;
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-border: rgba(255, 255, 255, 0.85);
+      --tag-bg: rgba(255, 255, 255, 0.68);
+      --accent: #7c5cff;
+      --shadow-card:
+        0 24px 60px rgba(88, 76, 138, 0.14),
+        0 4px 16px rgba(88, 76, 138, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family:
+        "Pretendard",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "Malgun Gothic",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+      color: var(--text-primary);
+      background-color: #fdf7ff;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px 18px;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 화사한 파스텔 메시 그라데이션 배경 */
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(at 12% 18%, #ffd6e8 0px, transparent 52%),
+        radial-gradient(at 86% 14%, #c8f0ff 0px, transparent 50%),
+        radial-gradient(at 82% 84%, #e2d4ff 0px, transparent 54%),
+        radial-gradient(at 18% 82%, #fff0c2 0px, transparent 50%),
+        radial-gradient(at 50% 50%, #f5e6ff 0px, transparent 65%);
+      background-color: #fef9ff;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.72;
+      will-change: transform;
+      animation: floatBlob 16s ease-in-out infinite alternate;
+    }
+
+    .blob-1 {
+      width: 42vmax;
+      height: 42vmax;
+      top: -12%;
+      left: -10%;
+      background: radial-gradient(circle, #ffc6e3 0%, rgba(255, 198, 227, 0) 70%);
+      animation-duration: 18s;
+    }
+
+    .blob-2 {
+      width: 40vmax;
+      height: 40vmax;
+      top: -8%;
+      right: -12%;
+      background: radial-gradient(circle, #bfeaff 0%, rgba(191, 234, 255, 0) 70%);
+      animation-duration: 21s;
+      animation-delay: -5s;
+    }
+
+    .blob-3 {
+      width: 44vmax;
+      height: 44vmax;
+      bottom: -16%;
+      left: 20%;
+      background: radial-gradient(circle, #d9ccff 0%, rgba(217, 204, 255, 0) 70%);
+      animation-duration: 19s;
+      animation-delay: -9s;
+    }
+
+    .blob-4 {
+      width: 34vmax;
+      height: 34vmax;
+      bottom: 6%;
+      right: 12%;
+      background: radial-gradient(circle, #ffeaa8 0%, rgba(255, 234, 168, 0) 70%);
+      animation-duration: 23s;
+      animation-delay: -3s;
+    }
+
+    @keyframes floatBlob {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(4%, -3%, 0) scale(1.06);
+      }
+      100% {
+        transform: translate3d(-3%, 4%, 0) scale(0.97);
+      }
+    }
+
+    /* 중앙 명함 카드 */
+    .card-wrap {
+      width: 100%;
+      max-width: 440px;
+      perspective: 1000px;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1.5px solid var(--card-border);
+      border-radius: 30px;
+      padding: 40px 32px 34px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      transform-style: preserve-3d;
+      animation: cardEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* 마우스 호버 시 은은한 빛 반사 */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 20%),
+        rgba(255, 255, 255, 0.55),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    /* 상단 포인트 배지 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(124, 92, 255, 0.16);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #5b45c7;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 12px rgba(124, 92, 255, 0.08);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff7eb6, #7c5cff);
+      box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.16);
+    }
+
+    /* 프로필 헤더 */
+    .profile {
+      margin-bottom: 28px;
+    }
+
+    .name {
+      font-size: clamp(30px, 6vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .role {
+      font-size: clamp(16px, 3.8vw, 18px);
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    /* 구분선 */
+    .divider {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(124, 92, 255, 0.18),
+        rgba(255, 143, 196, 0.22),
+        rgba(124, 92, 255, 0.05)
+      );
+      margin-bottom: 24px;
+    }
+
+    /* 섹션 공통 */
+    .section {
+      margin-bottom: 26px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    /* 관심 분야 태그 */
+    .interests {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 14px;
+      background: var(--tag-bg);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 4px 14px rgba(102, 87, 158, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: default;
+    }
+
+    .tag:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 8px 18px rgba(124, 92, 255, 0.12);
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tag-dot-1 {
+      background: linear-gradient(135deg, #ff8ab8, #ffb39c);
+    }
+
+    .tag-dot-2 {
+      background: linear-gradient(135deg, #8b7cff, #b89aff);
+    }
+
+    .tag-dot-3 {
+      background: linear-gradient(135deg, #5cc8ff, #7ee8d8);
+    }
+
+    /* 연락처 영역 */
+    .contact-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 6px 18px rgba(102, 87, 158, 0.06);
+    }
+
+    .email-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .email-link:hover {
+      color: var(--accent);
+    }
+
+    .email-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-mail {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, #8a6eff 0%, #ff85b3 100%);
+      box-shadow: 0 6px 16px rgba(138, 110, 255, 0.26);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .copy-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(138, 110, 255, 0.34);
+    }
+
+    .copy-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* 복사 완료 토스트 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(31, 34, 50, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(31, 34, 50, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 모바일 대응 */
+    @media (max-width: 480px) {
+      body {
+        padding: 18px 14px;
+      }
+
+      .card {
+        border-radius: 26px;
+        padding: 32px 22px 28px;
+      }
+
+      .contact-box {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 13px;
+      }
+
+      .email-link {
+        justify-content: center;
+      }
+
+      .copy-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 14px;
+      }
+    }
+
+    /* 모션 최소화 설정 존중 */
+    @media (prefers-reduced-motion: reduce) {
+      .blob,
+      .card {
+        animation: none;
+      }
+      .card,
+      .tag,
+      .copy-btn,
+      .toast {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="mesh-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <main class="card-wrap">
+    <section class="card" id="businessCard" aria-label="김혜진 소개 명함">
+      <div class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>반갑습니다</span>
+      </div>
+
+      <header class="profile">
+        <h1 class="name">김혜진</h1>
+        <p class="role">AI를 활용하는 디렉터</p>
+      </header>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <div class="section">
+        <h2 class="section-label">관심 분야</h2>
+        <div class="interests">
+          <span class="tag">
+            <span class="tag-dot tag-dot-1" aria-hidden="true"></span>
+            서비스 기획
+          </span>
+          <span class="tag">
+            <span class="tag-dot tag-dot-2" aria-hidden="true"></span>
+            UX
+          </span>
+          <span class="tag">
+            <span class="tag-dot tag-dot-3" aria-hidden="true"></span>
+            데이터 분석
+          </span>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-label">연락 방법</h2>
+        <div class="contact-box">
+          <a class="email-link" href="mailto:khkim836700@gmail.com">
+            <svg class="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+              <path d="M4 7l8 6 8-6"></path>
+            </svg>
+            <span class="email-text">khkim836700@gmail.com</span>
+          </a>
+
+          <button type="button" class="copy-btn" id="copyBtn" aria-label="이메일 주소 복사">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnText">복사</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    이메일 주소가 복사되었습니다.
+  </div>
+
+  <script>
+    (function () {
+      const card = document.getElementById("businessCard");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyBtnText = document.getElementById("copyBtnText");
+      const toast = document.getElementById("toast");
+      const email = "khkim836700@gmail.com";
+      let toastTimer = null;
+      let buttonTimer = null;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      copyBtn.addEventListener("click", async function () {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(email);
+          } else {
+            const tempInput = document.createElement("input");
+            tempInput.value = email;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+          }
+
+          copyBtnText.textContent = "복사됨";
+          showToast("이메일 주소가 복사되었습니다.");
+
+          clearTimeout(buttonTimer);
+          buttonTimer = setTimeout(function () {
+            copyBtnText.textContent = "복사";
+          }, 1800);
+        } catch (err) {
+          showToast("복사할 수 없습니다. 직접 선택해 주세요.");
+        }
+      });
+
+      // 데스크톱 환경에서 마우스 움직임에 따른 부드러운 광택 및 미세 틸트 효과
+      const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (supportsHover && !prefersReducedMotion) {
+        card.addEventListener("mousemove", function (e) {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          card.style.setProperty("--mouse-x", x + "px");
+          card.style.setProperty("--mouse-y", y + "px");
+
+          const rotateY = ((x / rect.width) - 0.5) * 6;
+          const rotateX = (0.5 - (y / rect.height)) * 6;
+          card.style.transform = "rotateX(" + rotateX.toFixed(2) + "deg) rotateY(" + rotateY.toFixed(2) + "deg)";
+        });
+
+        card.addEventListener("mouseleave", function () {
+          card.style.transform = "rotateX(0deg) rotateY(0deg)";
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
